@@ -10,12 +10,12 @@ team:  "[!] Name of your dev team"  # Le nom de votre équipe tel qu'il apparaî
 motto: "Yeah, well, you know, that's just, like, your opinion, man." # Le slogan de votre équipe
 members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
   # --- Premier membre ---
-  - firstname: "[!] First Name"   # Prénom
-    lastname: "[!] Last Name"     # Nom
+  - firstname: "Arthur"   # Prénom
+    lastname: "BRESSON"     # Nom
     nickname: "Nickname"          # Pseudo
-    group: "[!] INF_Sx_yZ"        # Groupe de TP (Ex : INF_S2_3A)
-    bestgame: "Target Renegade"   # Jeu préféré de tous les temps
-    momentgame: "Jupyter"         # Jeu préféré du moment
+    group: "INF_S3_TD1"        # Groupe de TP (Ex : INF_S2_3A)
+    bestgame: "Rocket League"   # Jeu préféré de tous les temps
+    momentgame: "Clash Royal"         # Jeu préféré du moment
     ostgame: "Save The Poulettes" # Bande son / musique de jeu vidéo préférée
     character: "Fruity Franck"    # Personnage de jeu vidéo préféré
   # --- Deuxième membre ---
@@ -27,7 +27,7 @@ members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
     momentgame: "Didier Gillard Simulator" # Jeu préféré du moment
     ostgame: "Arkanoid Ending theme"       # Bande son / musique de jeu vidéo préférée
     character: "The square"                # Personnage préféré
-engine: "Unity" # Moteur de jeu utilisé (exemples : "Pygame" "Phaser" "Godot" "Unity" "Unreal" "Custom/Python" "Custom/Javascript")
+engine: "Roblox Studio" # Moteur de jeu utilisé (exemples : "Pygame" "Phaser" "Godot" "Unity" "Unreal" "Custom/Python" "Custom/Javascript")
 credits:
   - audio: "self production"                          # Audio
   - graphics: "self production"                       # Graphismes

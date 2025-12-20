@@ -1,6 +1,6 @@
 # gj4
 
-Ceci est un squelette de dépôt pour votre jeu.
+GameJam de BRESSON Arthur & DUPORT Nathan
 
 ## Contenu
 
@@ -28,8 +28,6 @@ Ceci est un squelette de dépôt pour votre jeu.
 - `game` : c'est dans ce dossier que vous allez mettre/développer votre jeu.
 
 # Important
-
-N'oubliez pas d'ajouter M. Blanchard à votre dépôt (utilisateur `blanch01`).
 
 Votre `metadata.yaml` sera récupéré tous les soirs pour mettre à jour les fiches-équipes.
 
