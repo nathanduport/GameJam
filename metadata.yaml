@@ -19,13 +19,13 @@ members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
     ostgame: "Save The Poulettes" # Bande son / musique de jeu vidéo préférée
     character: "Fruity Franck"    # Personnage de jeu vidéo préféré
   # --- Deuxième membre ---
-  - firstname: "[!]First Name"             # Prénom
-    lastname: "[!]Last Name"               # Nom
+  - firstname: "Nathan"             # Prénom
+    lastname: "Duport"               # Nom
     nickname: "Nickname"                   # Pseudo
-    group: "[!]INF_Sx_yZ"                  # Groupe de TP (Ex : INF_S4_2B)
-    bestgame: "Frogger"                    # Jeu préféré de tous les temps
-    momentgame: "Didier Gillard Simulator" # Jeu préféré du moment
-    ostgame: "Arkanoid Ending theme"       # Bande son / musique de jeu vidéo préférée
+    group: "[!]INF_S3_TD1"                  # Groupe de TP (Ex : INF_S3_TD1B)
+    bestgame: "Ghost Of Tsushima"                    # Jeu préféré de tous les temps
+    momentgame: "Clash Royal" # Jeu préféré du moment
+    ostgame: "Principal Theme God Of War"       # Bande son / musique de jeu vidéo préférée
     character: "The square"                # Personnage préféré
 engine: "Roblox Studio" # Moteur de jeu utilisé (exemples : "Pygame" "Phaser" "Godot" "Unity" "Unreal" "Custom/Python" "Custom/Javascript")
 credits:
