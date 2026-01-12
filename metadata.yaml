@@ -21,7 +21,7 @@ members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
   # --- Deuxième membre ---
   - firstname: "Nathan"             # Prénom
     lastname: "Duport"               # Nom
-    nickname: "Nickname"                   # Pseudo
+    nickname: "Nathalie"                   # Pseudo
     group: "[!]INF_S3_TD1"                  # Groupe de TP (Ex : INF_S3_TD1B)
     bestgame: "Ghost Of Tsushima"                    # Jeu préféré de tous les temps
     momentgame: "Clash Royal" # Jeu préféré du moment
