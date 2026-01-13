@@ -83,10 +83,23 @@ class Game:
     def draw(self):
         bg = COLOR_BG1 if self.dimension == 1 else COLOR_BG2
         self.screen.fill(bg)
+        curr_w, curr_h = self.screen.get_size()
 
         # UI Money
         money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
         self.screen.blit(money_txt, (20, 20))
+        
+        title_font = pygame.font.SysFont("Arial", 48, bold=True)
+        title_surf = title_font.render("DIMENSIONAL MERGE IDLE", True, (255, 255, 255))
+        shadow_surf = title_font.render("DIMENSIONAL MERGE IDLE", True, (50, 50, 50))
+
+        # 2. Calculer la position (Centré horizontalement, à 50px du haut)
+        title_rect = title_surf.get_rect(center=(curr_w // 2, 60))
+        shadow_rect = shadow_surf.get_rect(center=(curr_w // 2 + 3, 63)) # Décalage pour l'ombre
+
+        # 3. Afficher
+        self.screen.blit(shadow_surf, shadow_rect)
+        self.screen.blit(title_surf, title_rect)
 
         # Dessin Grille
         for i in range(len(self.slots)):
