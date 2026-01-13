@@ -1,62 +1,107 @@
-# game/main.py
 import pygame
 import sys
 from game.config import *
-from game.models.player import Player
-from game.models.buildings import (
-    HotelDeVille, Champ, EmptyPlot
-)
-from game.models.portal import Portal
-from game.ui.renderer import GameRenderer
+from game.logic import Unit
 
-def main():
-    pygame.init()
-    screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
-    pygame.display.set_caption(TITLE)
-    clock = pygame.time.Clock()
+class Game:
+    def __init__(self):
+        pygame.init()
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        pygame.display.set_caption("Dimensional Merge Idle")
+        self.clock = pygame.time.Clock()
+        self.font = pygame.font.SysFont("Arial", 24, bold=True)
 
-    # Initialisation du jeu
-    player = Player()
-    portal = Portal()
-    
-    # Création des bâtiments (Grille 4x2 pour demo)
-    buildings = []
-    
-    for i in range(8): # 4x2 grid = 8 slots
-        col = i % 4
-        row = i // 4
-        x = GRID_START_X + col * (TILE_SIZE + GRID_GAP)
-        y = GRID_START_Y + row * (TILE_SIZE + GRID_GAP)
-        
-        if i == 0:
-            buildings.append(HotelDeVille(x, y))
-        elif i == 1:
-            buildings.append(Champ(x, y, "food"))
+        # État du jeu
+        self.money = START_MONEY
+        self.dimension = 1
+        self.slots = [None] * (GRID_COLS * GRID_ROWS)
+        self.selected_idx = None
+        self.last_income = pygame.time.get_ticks()
+
+    def get_slot_rect(self, i):
+        margin_x = (WIDTH - (GRID_COLS * (SLOT_SIZE + GAP))) // 2
+        x = margin_x + (i % GRID_COLS) * (SLOT_SIZE + GAP)
+        y = 200 + (i // GRID_COLS) * (SLOT_SIZE + GAP)
+        return pygame.Rect(x, y, SLOT_SIZE, SLOT_SIZE)
+
+    def handle_click(self, pos):
+        # 1. Check clic sur les slots
+        for i in range(len(self.slots)):
+            if self.get_slot_rect(i).collidepoint(pos):
+                if self.selected_idx is None:
+                    if self.slots[i]: self.selected_idx = i
+                else:
+                    self.merge_units(self.selected_idx, i)
+                    self.selected_idx = None
+                return
+
+        # 2. Check clic bouton achat (zone en bas)
+        buy_rect = pygame.Rect(WIDTH//4, HEIGHT-80, WIDTH//2, 50)
+        if buy_rect.collidepoint(pos) and self.money >= UNIT_COST:
+            for i in range(len(self.slots)):
+                if self.slots[i] is None:
+                    self.slots[i] = Unit(1)
+                    self.money -= UNIT_COST
+                    break
+
+    def merge_units(self, from_idx, to_idx):
+        if from_idx == to_idx: return
+        u1, u2 = self.slots[from_idx], self.slots[to_idx]
+
+        if u2 is None:
+            self.slots[to_idx], self.slots[from_idx] = u1, None
+        elif u1.level == u2.level:
+            self.slots[to_idx] = Unit(u1.level + 1)
+            self.slots[from_idx] = None
         else:
-            buildings.append(EmptyPlot(x, y))
+            self.slots[to_idx], self.slots[from_idx] = u1, u2
 
-    renderer = GameRenderer(screen, player, buildings, portal)
+    def draw(self):
+        bg = COLOR_BG1 if self.dimension == 1 else COLOR_BG2
+        self.screen.fill(bg)
 
-    running = True
-    while running:
-        # Event Handling
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                running = False
+        # UI Money
+        money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
+        self.screen.blit(money_txt, (20, 20))
+
+        # Dessin Grille
+        for i in range(len(self.slots)):
+            rect = self.get_slot_rect(i)
+            s_color = COLOR_SLOT1 if self.dimension == 1 else COLOR_SLOT2
+            if i == self.selected_idx: s_color = (200, 200, 200)
             
-            renderer.handle_events(event)
+            pygame.draw.rect(self.screen, s_color, rect, border_radius=12)
+            
+            unit = self.slots[i]
+            if unit:
+                pygame.draw.circle(self.screen, unit.get_color(self.dimension), rect.center, 40)
+                lvl_txt = self.font.render(f"Lvl {unit.level}", True, (255, 255, 255))
+                self.screen.blit(lvl_txt, lvl_txt.get_rect(center=rect.center))
 
-        # Game Logic Update
-        for b in buildings:
-            b.update(player)
+        # Bouton Achat
+        buy_rect = pygame.Rect(WIDTH//4, HEIGHT-80, WIDTH//2, 50)
+        pygame.draw.rect(self.screen, (0, 200, 0), buy_rect, border_radius=10)
+        buy_txt = self.font.render(f"Acheter ({UNIT_COST}$)", True, (255, 255, 255))
+        self.screen.blit(buy_txt, buy_txt.get_rect(center=buy_rect.center))
 
-        # Drawing
-        renderer.draw()
-        
-        clock.tick(FPS)
+        pygame.display.flip()
 
-    pygame.quit()
-    sys.exit()
+    def run(self):
+        while True:
+            # Income passif
+            now = pygame.time.get_ticks()
+            if now - self.last_income > INCOME_DELAY:
+                mult = 1 if self.dimension == 1 else 2 # Double gain en dimension 2 !
+                self.money += sum(u.income for u in self.slots if u) * mult
+                self.last_income = now
 
-if __name__ == "__main__":
-    main()
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    pygame.quit(); sys.exit()
+                if event.type == pygame.MOUSEBUTTONDOWN:
+                    self.handle_click(event.pos)
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_TAB:
+                    self.dimension = 2 if self.dimension == 1 else 1
+
+            self.draw()
+            self.clock.tick(FPS)
