@@ -11,6 +11,9 @@ SLOT_SIZE = 110
 GAP = 15
 
 # Gameplay
+# ... tes autres configurations (WIDTH, HEIGHT, etc.) ...
+
+# Ressources de départ
 START_MONEY = 100
 UNIT_COST = 10
 INCOME_DELAY = 1000 # 1 seconde
