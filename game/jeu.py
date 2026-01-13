@@ -24,7 +24,7 @@ class Game:
         pygame.display.set_caption("Dimensional Merge Idle")
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("Arial", 24, bold=True)
-        
+
         self.title_font = pygame.font.SysFont("Arial", 48, bold=True)
         self.title_surf = self.title_font.render("DIMENSIONAL MERGE", True, (255, 255, 255))
 
@@ -112,7 +112,7 @@ class Game:
             if unit:
                 anim_frames = self.unit_animations.get(unit.level)
                 if anim_frames:
-                    frame_idx = (now // 20) % len(anim_frames)
+                    frame_idx = (now // 60) % len(anim_frames)
                     sprite = anim_frames[frame_idx]
                     
                     sprite_rect = sprite.get_rect(center=rect.center)
