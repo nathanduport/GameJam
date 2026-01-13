@@ -24,6 +24,9 @@ class Game:
         pygame.display.set_caption("Dimensional Merge Idle")
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("Arial", 24, bold=True)
+        
+        self.title_font = pygame.font.SysFont("Arial", 48, bold=True)
+        self.title_surf = self.title_font.render("DIMENSIONAL MERGE", True, (255, 255, 255))
 
         # Chargement des skins animés
         self.unit_animations = {}
