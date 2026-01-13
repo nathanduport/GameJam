@@ -1,25 +1,20 @@
-import pygame
+import pygame # Pour le jeu !!
 import sys
-from PIL import Image # On utilise Pillow pour lire les frames du GIF
+from PIL import Image # POur les GIF
 from game.config import *
 from game.logic import Unit
 
 def load_gif(filename, size):
-    """Extrait toutes les frames d'un GIF et les transforme en surfaces Pygame"""
     pil_image = Image.open(filename)
     frames = []
     try:
         while True:
-            # Convertir la frame PIL en RGBA pour Pygame
             frame = pil_image.convert("RGBA")
-            pygame_surface = pygame.image.fromstring(
-                frame.tobytes(), frame.size, frame.mode
-            )
-            # Redimensionner la frame
+            pygame_surface = pygame.image.fromstring(frame.tobytes(), frame.size, frame.mode).convert_alpha() 
             frames.append(pygame.transform.scale(pygame_surface, size))
             pil_image.seek(pil_image.tell() + 1)
     except EOFError:
-        pass # Fin du GIF
+        pass
     return frames
 
 class Game:
@@ -34,16 +29,14 @@ class Game:
         self.unit_animations = {}
         for lvl in range(1, 11): 
             try:
-                # On charge toutes les frames du GIF
                 frames = load_gif(f"artwork/lvl{lvl}.gif", (SLOT_SIZE - 20, SLOT_SIZE - 20))
                 self.unit_animations[lvl] = frames
-            except:
-                # Carré de secours si le GIF n'existe pas
+            except: #au cas ou l'image existe pas
                 fallback = pygame.Surface((SLOT_SIZE - 20, SLOT_SIZE - 20))
                 fallback.fill((100, 0, 0)) 
                 self.unit_animations[lvl] = [fallback]
 
-        # État du jeu
+        # etat du jeu
         self.money = START_MONEY
         self.dimension = 1
         self.slots = [None] * (GRID_COLS * GRID_ROWS)
@@ -59,7 +52,6 @@ class Game:
         return pygame.Rect(x, y, SLOT_SIZE, SLOT_SIZE)
 
     def handle_click(self, pos):
-        # On recalcule le buy_rect ici aussi pour le resize
         curr_w, curr_h = self.screen.get_size()
         buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
 
@@ -98,16 +90,14 @@ class Game:
         self.screen.fill(bg)
         curr_w, curr_h = self.screen.get_size()
 
-        # UI Money & Title
         money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
         self.screen.blit(money_txt, (20, 20))
         
-        title_font = pygame.font.SysFont("Arial", 48, bold=True)
-        title_surf = title_font.render("DIMENSIONAL MERGE", True, (255, 255, 255))
-        title_rect = title_surf.get_rect(center=(curr_w // 2, 60))
-        self.screen.blit(title_surf, title_rect)
+        title_rect = self.title_surf.get_rect(center=(curr_w // 2, 60))
+        self.screen.blit(self.title_surf, title_rect)
 
         # Dessin Grille
+        now = pygame.time.get_ticks()
         for i in range(len(self.slots)):
             rect = self.get_slot_rect(i)
             s_color = COLOR_SLOT1 if self.dimension == 1 else COLOR_SLOT2
@@ -119,9 +109,7 @@ class Game:
             if unit:
                 anim_frames = self.unit_animations.get(unit.level)
                 if anim_frames:
-                    # CALCUL DE LA FRAME ACTUELLE (basé sur le temps)
-                    # On change d'image toutes les 100ms environ
-                    frame_idx = (pygame.time.get_ticks() // 100) % len(anim_frames)
+                    frame_idx = (now // 20) % len(anim_frames)
                     sprite = anim_frames[frame_idx]
                     
                     sprite_rect = sprite.get_rect(center=rect.center)
@@ -130,7 +118,7 @@ class Game:
                 lvl_txt = self.font.render(f"Lvl {unit.level}", True, (255, 255, 255))
                 self.screen.blit(lvl_txt, (rect.x + 5, rect.y + 5))
 
-        # Bouton Achat
+        # bouton achat
         buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
         pygame.draw.rect(self.screen, (0, 200, 0), buy_rect, border_radius=10)
         buy_txt = self.font.render(f"Acheter ({UNIT_COST}$)", True, (255, 255, 255))
