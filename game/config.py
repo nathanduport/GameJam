@@ -1,44 +1,24 @@
-# game/config.py
+import pygame
 
-# Configuration de l'écran
-SCREEN_WIDTH = 1280
-SCREEN_HEIGHT = 720
+# Fenêtre
+WIDTH, HEIGHT = 450, 750
 FPS = 60
-TITLE = "City Builder & Portal Raider"
 
-# Couleurs (R, G, B)
-WHITE = (255, 255, 255)
-BLACK = (0, 0, 0)
-GRAY = (200, 200, 200)
-DARK_GRAY = (50, 50, 50)
-RED = (200, 50, 50)
-GREEN = (50, 200, 50)
-BLUE = (50, 50, 200)
-YELLOW = (200, 200, 50)
-ORANGE = (255, 165, 0)
-PURPLE = (128, 0, 128)
-BROWN = (139, 69, 19)
-CYAN = (0, 255, 255)
+# Grille
+GRID_COLS = 3
+GRID_ROWS = 4
+SLOT_SIZE = 110
+GAP = 15
 
-# Ressources initiales
-INITIAL_RESOURCES = {
-    "gold": 500,
-    "wood": 100,
-    "iron": 50,
-    "food": 100,
-    "components": 0
-}
+# Gameplay
+START_MONEY = 100
+UNIT_COST = 10
+INCOME_DELAY = 1000 # 1 seconde
 
-# Coûts de base (exemple)
-BASE_BUILDING_COST = {
-    "wood": 50,
-    "gold": 100
-}
+# Couleurs Dimension 1 (Réalité)
+COLOR_BG1 = (30, 30, 35)
+COLOR_SLOT1 = (50, 50, 60)
 
-# Dimensions de la grille (simplifiée pour le prototype)
-GRID_WIDTH = 5
-GRID_HEIGHT = 4
-TILE_SIZE = 100
-GRID_GAP = 20
-GRID_START_X = 50
-GRID_START_Y = 100
+# Couleurs Dimension 2 (Néant)
+COLOR_BG2 = (20, 0, 30)
+COLOR_SLOT2 = (60, 20, 80)
