@@ -6,7 +6,7 @@ from game.logic import Unit
 class Game:
     def __init__(self):
         pygame.init() # Toujours initialiser avant de charger des images
-        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.RESIZABLE)
         pygame.display.set_caption("Dimensional Merge Idle")
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("Arial", 24, bold=True)
@@ -32,9 +32,13 @@ class Game:
         self.last_income = pygame.time.get_ticks()
 
     def get_slot_rect(self, i):
-        margin_x = (WIDTH - (GRID_COLS * (SLOT_SIZE + GAP))) // 2
+        curr_w = self.screen.get_width()
+        curr_h = self.screen.get_height()
+        grid_width = (GRID_COLS * (SLOT_SIZE + GAP)) - GAP
+        margin_x = (curr_w - grid_width) // 2
         x = margin_x + (i % GRID_COLS) * (SLOT_SIZE + GAP)
-        y = 200 + (i // GRID_COLS) * (SLOT_SIZE + GAP)
+        y = int(curr_h * 0.25) + (i // GRID_COLS) * (SLOT_SIZE + GAP)
+        
         return pygame.Rect(x, y, SLOT_SIZE, SLOT_SIZE)
 
     def handle_click(self, pos):
@@ -66,6 +70,15 @@ class Game:
             self.slots[from_idx] = None
         else:
             self.slots[to_idx], self.slots[from_idx] = u1, u2
+            
+    def handle_resize(self, new_w, new_h):
+        min_w = 550
+        min_h = 800
+ 
+        actual_w = max(new_w, min_w)
+        actual_h = max(new_h, min_h)
+        
+        self.screen = pygame.display.set_mode((actual_w, actual_h), pygame.RESIZABLE)
 
     def draw(self):
         bg = COLOR_BG1 if self.dimension == 1 else COLOR_BG2
@@ -97,7 +110,8 @@ class Game:
                 self.screen.blit(lvl_txt, (rect.x + 5, rect.y + 5))
 
         # Bouton Achat
-        buy_rect = pygame.Rect(WIDTH//4, HEIGHT-80, WIDTH//2, 50)
+        curr_w, curr_h = self.screen.get_size() # On récupère la taille actuelle
+        buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
         pygame.draw.rect(self.screen, (0, 200, 0), buy_rect, border_radius=10)
         buy_txt = self.font.render(f"Acheter ({UNIT_COST}$)", True, (255, 255, 255))
         self.screen.blit(buy_txt, buy_txt.get_rect(center=buy_rect.center))
@@ -115,6 +129,8 @@ class Game:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit(); sys.exit()
+                if event.type == pygame.VIDEORESIZE:
+                    self.handle_resize(event.w, event.h)
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     self.handle_click(event.pos)
                 if event.type == pygame.KEYDOWN and event.key == pygame.K_TAB:

@@ -1,7 +1,7 @@
 import pygame
 
 # Fenêtre
-WIDTH, HEIGHT = 450, 750
+WIDTH, HEIGHT = 1200, 800
 FPS = 60
 
 # Grille
@@ -11,7 +11,6 @@ SLOT_SIZE = 110
 GAP = 15
 
 # Gameplay
-# ... tes autres configurations (WIDTH, HEIGHT, etc.) ...
 
 # Ressources de départ
 START_MONEY = 100
