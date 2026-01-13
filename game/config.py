@@ -2,7 +2,7 @@ import pygame
 
 # Fenêtre
 WIDTH, HEIGHT = 1200, 800
-FPS = 60
+FPS = 20
 
 # Grille
 GRID_COLS = 3
