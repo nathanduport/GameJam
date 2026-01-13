@@ -1,4 +1,4 @@
-from game.main import Game
+from game.jeu import Game
 
 if __name__ == "__main__":
     game = Game()

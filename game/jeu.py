@@ -5,11 +5,24 @@ from game.logic import Unit
 
 class Game:
     def __init__(self):
-        pygame.init()
+        pygame.init() # Toujours initialiser avant de charger des images
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Dimensional Merge Idle")
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("Arial", 24, bold=True)
+
+        # Chargement des skins
+        self.unit_sprites = {}
+        for lvl in range(1, 11): 
+            try:
+                # Cherche lvl1.png, lvl2.png, etc. dans le dossier artwork
+                img = pygame.image.load(f"artwork/lvl{lvl}.png").convert_alpha()
+                self.unit_sprites[lvl] = pygame.transform.scale(img, (SLOT_SIZE - 20, SLOT_SIZE - 20))
+            except:
+                # Si l'image n'existe pas, on crée un carré de secours
+                fallback = pygame.Surface((SLOT_SIZE - 20, SLOT_SIZE - 20))
+                fallback.fill((200, 0, 0)) 
+                self.unit_sprites[lvl] = fallback
 
         # État du jeu
         self.money = START_MONEY
@@ -25,7 +38,6 @@ class Game:
         return pygame.Rect(x, y, SLOT_SIZE, SLOT_SIZE)
 
     def handle_click(self, pos):
-        # 1. Check clic sur les slots
         for i in range(len(self.slots)):
             if self.get_slot_rect(i).collidepoint(pos):
                 if self.selected_idx is None:
@@ -35,7 +47,6 @@ class Game:
                     self.selected_idx = None
                 return
 
-        # 2. Check clic bouton achat (zone en bas)
         buy_rect = pygame.Rect(WIDTH//4, HEIGHT-80, WIDTH//2, 50)
         if buy_rect.collidepoint(pos) and self.money >= UNIT_COST:
             for i in range(len(self.slots)):
@@ -68,15 +79,22 @@ class Game:
         for i in range(len(self.slots)):
             rect = self.get_slot_rect(i)
             s_color = COLOR_SLOT1 if self.dimension == 1 else COLOR_SLOT2
-            if i == self.selected_idx: s_color = (200, 200, 200)
+            if i == self.selected_idx: s_color = (100, 100, 100) # Feedback sélection
             
             pygame.draw.rect(self.screen, s_color, rect, border_radius=12)
             
             unit = self.slots[i]
             if unit:
-                pygame.draw.circle(self.screen, unit.get_color(self.dimension), rect.center, 40)
+                # AFFICHAGE DE L'IMAGE AU LIEU DU CERCLE
+                sprite = self.unit_sprites.get(unit.level)
+                if sprite:
+                    # On centre l'image dans le slot
+                    sprite_rect = sprite.get_rect(center=rect.center)
+                    self.screen.blit(sprite, sprite_rect)
+                
+                # Petit texte pour le niveau au cas où l'image n'est pas claire
                 lvl_txt = self.font.render(f"Lvl {unit.level}", True, (255, 255, 255))
-                self.screen.blit(lvl_txt, lvl_txt.get_rect(center=rect.center))
+                self.screen.blit(lvl_txt, (rect.x + 5, rect.y + 5))
 
         # Bouton Achat
         buy_rect = pygame.Rect(WIDTH//4, HEIGHT-80, WIDTH//2, 50)
@@ -88,10 +106,9 @@ class Game:
 
     def run(self):
         while True:
-            # Income passif
             now = pygame.time.get_ticks()
             if now - self.last_income > INCOME_DELAY:
-                mult = 1 if self.dimension == 1 else 2 # Double gain en dimension 2 !
+                mult = 1 if self.dimension == 1 else 2
                 self.money += sum(u.income for u in self.slots if u) * mult
                 self.last_income = now
 
