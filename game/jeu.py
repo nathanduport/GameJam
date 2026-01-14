@@ -108,6 +108,7 @@ class Game:
                 if self.slots[i] is None:
                     self.slots[i] = Unit(1)
                     self.money -= self.dynamic_unit_cost
+                    self.dynamic_unit_cost += 2
                     break
 
     def merge_units(self, from_idx, to_idx):
