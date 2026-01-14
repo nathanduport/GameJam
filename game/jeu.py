@@ -25,21 +25,45 @@ class Game:
         self.clock = pygame.time.Clock()
         self.font = pygame.font.SysFont("Arial", 24, bold=True)
 
-        self.title_font = pygame.font.SysFont("Arial", 48, bold=True)
-        self.title_surf = self.title_font.render("DIMENSIONAL MERGE", True, (255, 255, 255))
+        # --- GESTION DE L'INTRO ---
+        self.state = "INTRO"
+        self.menu_button_rect = pygame.Rect(0, 0, 100, 40)
+        # On charge le vrai GIF converti
+        self.intro_frames = load_gif("artwork/intro2.gif", (WIDTH, HEIGHT))
+        self.intro_start_time = pygame.time.get_ticks()
+        self.intro_duration = len(self.intro_frames) * 100 # 100ms par image
 
         # Chargement des skins animés
         self.unit_animations = {}
         for lvl in range(1, 100): 
             try:
-                frames = load_gif(f"artwork/lvl{lvl}.gif", (SLOT_SIZE - 20, SLOT_SIZE - 20))
+                # On charge toutes les frames du GIF pour ce niveau
+                path = f"artwork/lvl{lvl}.gif"
+                frames = load_gif(path, (SLOT_SIZE - 20, SLOT_SIZE - 20))
                 self.unit_animations[lvl] = frames
-            except: 
+            except Exception as e:
+                print(f"Erreur sur {lvl}: {e}")
+                # Secours : une liste avec une seule surface rouge
                 fallback = pygame.Surface((SLOT_SIZE - 20, SLOT_SIZE - 20))
-                fallback.fill((100, 0, 0)) 
+                fallback.fill((200, 0, 0)) 
                 self.unit_animations[lvl] = [fallback]
+        print(f"Gemmes chargées : {list(self.unit_animations.keys())}")
+        
+        #image de fond
+        try:
+            self.bg_dim1 = pygame.image.load("artwork/fond.jpg").convert()
+            self.bg_dim1 = pygame.transform.scale(self.bg_dim1, (WIDTH, HEIGHT))
+            
+            self.bg_dim2 = pygame.image.load("artwork/fond.jpg").convert()
+            self.bg_dim2 = pygame.transform.scale(self.bg_dim2, (WIDTH, HEIGHT))
+        except:
+            self.bg_dim1 = pygame.Surface((WIDTH, HEIGHT))
+            self.bg_dim1.fill(COLOR_BG1)
+            self.bg_dim2 = pygame.Surface((WIDTH, HEIGHT))
+            self.bg_dim2.fill(COLOR_BG2)
 
-        # etat du jeu
+        # État du jeu
+        self.dynamic_unit_cost = UNIT_COST
         self.money = START_MONEY
         self.dimension = 1
         self.slots = [None] * (GRID_COLS * GRID_ROWS)
@@ -56,7 +80,23 @@ class Game:
 
     def handle_click(self, pos):
         curr_w, curr_h = self.screen.get_size()
-        buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
+        self.menu_button_rect = pygame.Rect(curr_w - 120, 20, 100, 40)
+
+        if self.state == "MENU":
+            # Si on clique sur le bouton RETOUR OU n'importe où ailleurs
+            # on retourne au jeu.
+            self.state = "GAME"
+            return # On s'arrête là pour ne pas cliquer sur un truc derrière le menu
+
+        # 3. GESTION DE L'OUVERTURE DU MENU (Depuis le jeu)
+        if self.state == "GAME" and self.menu_button_rect.collidepoint(pos):
+            self.state = "MENU"
+            return
+
+        # 4. GESTION DE L'INTRO
+        if self.state == "INTRO":
+            self.state = "GAME"
+            return
 
         for i in range(len(self.slots)):
             if self.get_slot_rect(i).collidepoint(pos):
@@ -66,12 +106,24 @@ class Game:
                     self.merge_units(self.selected_idx, i)
                     self.selected_idx = None
                 return
+            
+        buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
 
-        if buy_rect.collidepoint(pos) and self.money >= UNIT_COST:
+        for i in range(len(self.slots)):
+            if self.get_slot_rect(i).collidepoint(pos):
+                if self.selected_idx is None:
+                    if self.slots[i]: self.selected_idx = i
+                else:
+                    self.merge_units(self.selected_idx, i)
+                    self.selected_idx = None
+                break
+
+        if buy_rect.collidepoint(pos) and self.money >= self.dynamic_unit_cost:
             for i in range(len(self.slots)):
                 if self.slots[i] is None:
                     self.slots[i] = Unit(1)
-                    self.money -= UNIT_COST
+                    self.money -= self.dynamic_unit_cost
+                    self.dynamic_unit_cost += 2
                     break
 
     def merge_units(self, from_idx, to_idx):
@@ -82,6 +134,7 @@ class Game:
         elif u1.level == u2.level:
             self.slots[to_idx] = Unit(u1.level + 1)
             self.slots[from_idx] = None
+            self.dynamic_unit_cost += (u1.level * 2)
         else:
             self.slots[to_idx], self.slots[from_idx] = u1, u2
             
@@ -89,11 +142,62 @@ class Game:
         self.screen = pygame.display.set_mode((max(new_w, 550), max(new_h, 800)), pygame.RESIZABLE)
 
     def draw(self):
-        bg = COLOR_BG1 if self.dimension == 1 else COLOR_BG2
-        self.screen.fill(bg)
         curr_w, curr_h = self.screen.get_size()
+        now = pygame.time.get_ticks()
 
-        # afichage de l'argent
+        if self.state == "INTRO":
+            if self.intro_frames:
+                elapsed = now - self.intro_start_time
+                frame_idx = (elapsed // 100) % len(self.intro_frames)
+                frame = pygame.transform.scale(self.intro_frames[frame_idx], (curr_w, curr_h))
+                self.screen.blit(frame, (0, 0))
+            else:
+                self.state = "GAME" # Si pas d'intro, on passe au jeu
+        
+        else:
+            # 1. Dessiner le contenu du jeu
+            self.draw_game_content() 
+
+            # 2. Dessiner le bouton MENU par-dessus
+            self.menu_button_rect = pygame.Rect(curr_w - 120, 20, 100, 40)
+            pygame.draw.rect(self.screen, (100, 100, 100), self.menu_button_rect, border_radius=5)
+            txt = "RETOUR" if self.state == "MENU" else "MENU"
+            menu_txt = self.font.render(txt, True, (255, 255, 255))
+            self.screen.blit(menu_txt, menu_txt.get_rect(center=self.menu_button_rect.center))
+
+            # 3. Si on est en mode MENU, dessiner l'overlay
+            if self.state == "MENU":
+                overlay = pygame.Surface((curr_w, curr_h), pygame.SRCALPHA)
+                overlay.fill((0, 0, 0, 200)) 
+                self.screen.blit(overlay, (0, 0))
+
+                title = self.font.render("AIDE & BONUS", True, (255, 255, 255))
+                self.screen.blit(title, (curr_w // 2 - 80, 50))
+                
+                # Explications simples
+                self.screen.blit(self.font.render("Gains : chaque gemme rapporte 1 et chaque fusion rapporte 1", True, (200, 200, 200)), (50, 120))
+                
+                # Bonus (Rectangles)
+                pygame.draw.rect(self.screen, (200, 50, 50), (50, 200, 40, 40))
+                self.screen.blit(self.font.render("Bonus 1 : Manger une pizza double les gains pendant 5s mais coute 50 or", True, (255, 255, 255)), (110, 210))
+                
+                pygame.draw.rect(self.screen, (50, 50, 200), (50, 260, 40, 40))
+                self.screen.blit(self.font.render("Bonus 2 : s'ajoute dans votre mine et compte comme un diament joker", True, (255, 255, 255)), (110, 270))
+
+        pygame.display.flip()
+        
+    def draw_game_content(self):
+        curr_w, curr_h = self.screen.get_size()
+        now = pygame.time.get_ticks()
+
+        if self.dimension == 1:
+            bg = pygame.transform.scale(self.bg_dim1, (curr_w, curr_h))
+        else:
+            bg = pygame.transform.scale(self.bg_dim2, (curr_w, curr_h))
+        
+        self.screen.blit(bg, (0, 0))
+
+        # Argent
         money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
         self.screen.blit(money_txt, (20, 20))
 
@@ -105,15 +209,17 @@ class Game:
         if progress > 0:
             pygame.draw.rect(self.screen, (255, 215, 0), (20, 55, int(200 * progress), 10), border_radius=5)
         
-        # titre
-        title_rect = self.title_surf.get_rect(center=(curr_w // 2, 60))
-        self.screen.blit(self.title_surf, title_rect)
+        # Titre
+        title_font = pygame.font.SysFont("Arial", 48, bold=True)
+        title_surf = title_font.render("DIMENSIONAL MERGE IDLE", True, (255, 255, 255))
+        title_rect = title_surf.get_rect(center=(curr_w // 2, 60))
+        self.screen.blit(title_surf, title_rect)
 
-        # Dessin Grille
+        # Grille
         for i in range(len(self.slots)):
             rect = self.get_slot_rect(i)
             s_color = COLOR_SLOT1 if self.dimension == 1 else COLOR_SLOT2
-            if i == self.selected_idx: s_color = (100, 100, 100)
+            if i == self.selected_idx: s_color = (100, 100, 100, 200)
             
             pygame.draw.rect(self.screen, s_color, rect, border_radius=12)
             
@@ -125,17 +231,12 @@ class Game:
                     sprite = anim_frames[frame_idx]
                     sprite_rect = sprite.get_rect(center=rect.center)
                     self.screen.blit(sprite, sprite_rect)
-                
-                lvl_txt = self.font.render(f"Lvl {unit.level}", True, (255, 255, 255))
-                self.screen.blit(lvl_txt, (rect.x + 5, rect.y + 5))
 
-        # bouton achat
+        # Bouton Achat
         buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
         pygame.draw.rect(self.screen, (0, 200, 0), buy_rect, border_radius=10)
-        buy_txt = self.font.render(f"Acheter ({UNIT_COST}$)", True, (255, 255, 255))
+        buy_txt = self.font.render(f"Acheter ({self.dynamic_unit_cost}$)", True, (255, 255, 255))
         self.screen.blit(buy_txt, buy_txt.get_rect(center=buy_rect.center))
-
-        pygame.display.flip()
 
     def run(self):
         while True:
@@ -160,11 +261,23 @@ class Game:
                 if event.type == pygame.VIDEORESIZE:
                     self.handle_resize(event.w, event.h)
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    if event.button == 1: # Uniquement clic gauche
-                        self.handle_click(event.pos)
-                if event.type == pygame.KEYDOWN:
-                    if event.key == pygame.K_TAB:
+                    self.handle_click(event.pos)
+                if event.type == pygame.KEYDOWN and event.key == pygame.K_TAB:
+                    # On ne change de dimension que si on est en jeu
+                    if self.state == "GAME":
                         self.dimension = 2 if self.dimension == 1 else 1
 
+            # --- 2. LOGIQUE DU JEU ---
+            if self.state == "INTRO":
+                if now - self.intro_start_time > self.intro_duration:
+                    self.state = "GAME"
+
+            elif self.state == "GAME":
+                if now - self.last_income > INCOME_DELAY:
+                    mult = 1 if self.dimension == 1 else 2
+                    self.money += sum(u.income for u in self.slots if u) * mult
+                    self.last_income = now
+
+            # --- 3. DESSIN ---
             self.draw()
             self.clock.tick(FPS)
