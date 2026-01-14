@@ -34,7 +34,7 @@ class Game:
             try:
                 frames = load_gif(f"artwork/lvl{lvl}.gif", (SLOT_SIZE - 20, SLOT_SIZE - 20))
                 self.unit_animations[lvl] = frames
-            except: #au cas ou l'image existe pas
+            except: 
                 fallback = pygame.Surface((SLOT_SIZE - 20, SLOT_SIZE - 20))
                 fallback.fill((100, 0, 0)) 
                 self.unit_animations[lvl] = [fallback]
@@ -93,14 +93,23 @@ class Game:
         self.screen.fill(bg)
         curr_w, curr_h = self.screen.get_size()
 
+        # afichage de l'argent
         money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
         self.screen.blit(money_txt, (20, 20))
+
+        # barre de progression des revenus
+        now = pygame.time.get_ticks()
+        progress = min((now - self.last_income) / INCOME_DELAY, 1.0)
+        bar_rect = pygame.Rect(20, 55, 200, 10)
+        pygame.draw.rect(self.screen, (50, 50, 50), bar_rect, border_radius=5) # Fond
+        if progress > 0:
+            pygame.draw.rect(self.screen, (255, 215, 0), (20, 55, int(200 * progress), 10), border_radius=5)
         
+        # titre
         title_rect = self.title_surf.get_rect(center=(curr_w // 2, 60))
         self.screen.blit(self.title_surf, title_rect)
 
         # Dessin Grille
-        now = pygame.time.get_ticks()
         for i in range(len(self.slots)):
             rect = self.get_slot_rect(i)
             s_color = COLOR_SLOT1 if self.dimension == 1 else COLOR_SLOT2
@@ -112,9 +121,8 @@ class Game:
             if unit:
                 anim_frames = self.unit_animations.get(unit.level)
                 if anim_frames:
-                    frame_idx = (now // 60) % len(anim_frames)
+                    frame_idx = (now // 80) % len(anim_frames)
                     sprite = anim_frames[frame_idx]
-                    
                     sprite_rect = sprite.get_rect(center=rect.center)
                     self.screen.blit(sprite, sprite_rect)
                 
@@ -132,19 +140,19 @@ class Game:
     def run(self):
         while True:
             now = pygame.time.get_ticks()
+            
+            # Gain d'argent toutes les 5 secondes (selon INCOME_DELAY dans config)
             if now - self.last_income > INCOME_DELAY:
                 mult = 1 if self.dimension == 1 else 2
                 self.money += sum(u.income for u in self.slots if u) * mult
                 self.last_income = now
 
-            # --- DEBUT DE LA CORRECTION ---
+            # Gestion des événements avec protection Python 3.13 / WSL
             try:
                 events = pygame.event.get()
-            except SystemError:
-                # Si Pygame panique sur un événement inconnu, on vide la file 
-                # et on continue la boucle normalement
+            except:
+                pygame.event.clear()
                 events = []
-            # --- FIN DE LA CORRECTION ---
 
             for event in events:
                 if event.type == pygame.QUIT:
@@ -152,9 +160,11 @@ class Game:
                 if event.type == pygame.VIDEORESIZE:
                     self.handle_resize(event.w, event.h)
                 if event.type == pygame.MOUSEBUTTONDOWN:
-                    self.handle_click(event.pos)
-                if event.type == pygame.KEYDOWN and event.key == pygame.K_TAB:
-                    self.dimension = 2 if self.dimension == 1 else 1
+                    if event.button == 1: # Uniquement clic gauche
+                        self.handle_click(event.pos)
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_TAB:
+                        self.dimension = 2 if self.dimension == 1 else 1
 
             self.draw()
             self.clock.tick(FPS)
