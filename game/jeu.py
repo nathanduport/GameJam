@@ -30,7 +30,7 @@ class Game:
 
         # Chargement des skins animés
         self.unit_animations = {}
-        for lvl in range(1, 11): 
+        for lvl in range(1, 100): 
             try:
                 frames = load_gif(f"artwork/lvl{lvl}.gif", (SLOT_SIZE - 20, SLOT_SIZE - 20))
                 self.unit_animations[lvl] = frames
@@ -137,7 +137,16 @@ class Game:
                 self.money += sum(u.income for u in self.slots if u) * mult
                 self.last_income = now
 
-            for event in pygame.event.get():
+            # --- DEBUT DE LA CORRECTION ---
+            try:
+                events = pygame.event.get()
+            except SystemError:
+                # Si Pygame panique sur un événement inconnu, on vide la file 
+                # et on continue la boucle normalement
+                events = []
+            # --- FIN DE LA CORRECTION ---
+
+            for event in events:
                 if event.type == pygame.QUIT:
                     pygame.quit(); sys.exit()
                 if event.type == pygame.VIDEORESIZE:
