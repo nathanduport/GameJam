@@ -15,7 +15,7 @@ GAP = 15
 # Ressources de départ
 START_MONEY = 15
 UNIT_COST = 10
-INCOME_DELAY = 5000
+INCOME_DELAY = 2000
 
 # Couleurs Dimension 1 (Réalité)
 COLOR_BG1 = (30, 30, 35, 200)
