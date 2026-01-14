@@ -33,10 +33,9 @@ class Game:
         self.intro_start_time = pygame.time.get_ticks()
         self.intro_duration = len(self.intro_frames) * 100 # 100ms par image
 
-        # --- CHARGEMENT DES SKINS ---
-        self.unit_animations = {} 
-
-        for lvl in range(1, 6): 
+        # Chargement des skins animés
+        self.unit_animations = {}
+        for lvl in range(1, 100): 
             try:
                 # On charge toutes les frames du GIF pour ce niveau
                 path = f"artwork/lvl{lvl}.gif"
@@ -201,6 +200,14 @@ class Game:
         # Argent
         money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
         self.screen.blit(money_txt, (20, 20))
+
+        # barre de progression des revenus
+        now = pygame.time.get_ticks()
+        progress = min((now - self.last_income) / INCOME_DELAY, 1.0)
+        bar_rect = pygame.Rect(20, 55, 200, 10)
+        pygame.draw.rect(self.screen, (50, 50, 50), bar_rect, border_radius=5) # Fond
+        if progress > 0:
+            pygame.draw.rect(self.screen, (255, 215, 0), (20, 55, int(200 * progress), 10), border_radius=5)
         
         # Titre
         title_font = pygame.font.SysFont("Arial", 48, bold=True)
@@ -218,10 +225,10 @@ class Game:
             
             unit = self.slots[i]
             if unit:
-                frames = self.unit_animations.get(unit.level)
-                if frames:
-                    frame_idx = (now // 100) % len(frames)
-                    sprite = frames[frame_idx]
+                anim_frames = self.unit_animations.get(unit.level)
+                if anim_frames:
+                    frame_idx = (now // 80) % len(anim_frames)
+                    sprite = anim_frames[frame_idx]
                     sprite_rect = sprite.get_rect(center=rect.center)
                     self.screen.blit(sprite, sprite_rect)
 
@@ -234,9 +241,21 @@ class Game:
     def run(self):
         while True:
             now = pygame.time.get_ticks()
+            
+            # Gain d'argent toutes les 5 secondes (selon INCOME_DELAY dans config)
+            if now - self.last_income > INCOME_DELAY:
+                mult = 1 if self.dimension == 1 else 2
+                self.money += sum(u.income for u in self.slots if u) * mult
+                self.last_income = now
 
-            # --- 1. GESTION DES ÉVÉNEMENTS (Toujours active) ---
-            for event in pygame.event.get():
+            # Gestion des événements avec protection Python 3.13 / WSL
+            try:
+                events = pygame.event.get()
+            except:
+                pygame.event.clear()
+                events = []
+
+            for event in events:
                 if event.type == pygame.QUIT:
                     pygame.quit(); sys.exit()
                 if event.type == pygame.VIDEORESIZE:
