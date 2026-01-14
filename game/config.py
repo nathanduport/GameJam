@@ -2,7 +2,7 @@ import pygame
 
 # Fenêtre
 WIDTH, HEIGHT = 1200, 800
-FPS = 20
+FPS = 60
 
 # Grille
 GRID_COLS = 3
@@ -15,7 +15,7 @@ GAP = 15
 # Ressources de départ
 START_MONEY = 100
 UNIT_COST = 10
-INCOME_DELAY = 1000 # 1 seconde
+INCOME_DELAY = 5000 # 1 seconde
 
 # Couleurs Dimension 1 (Réalité)
 COLOR_BG1 = (30, 30, 35)
