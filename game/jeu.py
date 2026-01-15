@@ -69,8 +69,8 @@ class Game:
         
         # instrument
         self.instru_img = pygame.image.load("artwork/instrument.png").convert_alpha()
-        self.instru_img = pygame.transform.scale(self.instru_img, (40, 40))
-        self.instru_cost = 50
+        self.instru_img = pygame.transform.scale(self.instru_img, (70, 70))
+        self.instru_cost = 100
 
         # état du jeu
         self.money = START_MONEY
@@ -136,8 +136,27 @@ class Game:
         if hasattr(self, 'pizza_rect') and self.pizza_rect.collidepoint(pos):
             if self.money >= self.pizza_cost and pygame.time.get_ticks() > self.pizza_active_until:
                 self.money -= self.pizza_cost
+                self.pizza_cost += 20
                 self.pizza_active_until = pygame.time.get_ticks() + 5000 # 5 secondes
                 return
+            
+        # Gestion Instrument
+        if hasattr(self, 'instru_rect') and self.instru_rect.collidepoint(pos):
+            if self.money >= self.instru_cost:
+                empty_slot = None
+                for i in range(len(self.slots)):
+                    if self.slots[i] is None:
+                        empty_slot = i
+                        break
+                
+                if empty_slot is not None:
+                    lvl_to_give = max(1, self.max_level - 1)
+                    
+                    self.slots[empty_slot] = Unit(lvl_to_give)
+                    self.money -= self.instru_cost
+                    self.instru_cost += 30
+                    print(f"Bonus Instrument ! Diamant niveau {lvl_to_give} ajouté.")
+                    return
             
         # Gestion Achat
         buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
@@ -291,7 +310,12 @@ class Game:
         #instrument
         
         self.instru_rect = pygame.Rect(20, 250, 80, 80)
-        pygame.draw.rect(self.screen, (100, 100, 100), self.instru_rect, border_radius=5)
+        pygame.draw.rect(self.screen, (50, 50, 200), self.instru_rect, border_radius=20)
+        instru_centered_rect = self.instru_img.get_rect(center=self.instru_rect.center)
+        self.screen.blit(self.instru_img, instru_centered_rect)
+        instru_price_txt = self.font.render(f"{self.instru_cost}$", True, (255, 255, 255))
+        instru_price_rect = instru_price_txt.get_rect(centerx=self.instru_rect.centerx, y=185)
+        self.screen.blit(instru_price_txt, instru_price_rect)
         
     def run(self):
         while True:
