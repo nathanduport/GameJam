@@ -149,8 +149,34 @@ class Game:
                     self.slots[i] = Unit(lvl_to_buy)
                     self.money -= current_cost
                     self.inflation += 1
-                    self.floating_texts.append({'text': "-1$", 'x': curr_w // 2, 'y': curr_h // 2, 'life': 255, 'speed': 2, 'color': (255, 50, 50)})
+                    self.floating_texts.append({'text': "Unit Cost : 10$", 'x': curr_w // 2, 'y': curr_h // 2, 'life': 1500, 'speed': 1, 'color': (255, 50, 50)})
                     break
+        # Gestion Pizza
+        if hasattr(self, 'pizza_rect') and self.pizza_rect.collidepoint(pos):
+            if self.money >= self.pizza_cost and pygame.time.get_ticks() > self.pizza_active_until:
+                self.money -= self.pizza_cost
+                self.pizza_cost += 20
+                self.pizza_active_until = pygame.time.get_ticks() + 5000 # 5 secondes
+                return
+            
+        # Gestion Instrument
+        if hasattr(self, 'instru_rect') and self.instru_rect.collidepoint(pos):
+            if self.money >= self.instru_cost:
+                empty_slot = None
+                for i in range(len(self.slots)):
+                    if self.slots[i] is None:
+                        empty_slot = i
+                        break
+                
+                if empty_slot is not None:
+                    lvl_to_give = max(1, self.max_level - 1)
+                    
+                    self.slots[empty_slot] = Unit(lvl_to_give)
+                    self.money -= self.instru_cost
+                    self.instru_cost += 30
+                    print(f"Bonus Instrument ! Diamant niveau {lvl_to_give} ajouté.")
+                    return
+
 
     def handle_release(self, pos):
         if self.selected_idx is not None:
@@ -201,6 +227,15 @@ class Game:
                 title = self.font.render("AIDE & BONUS", True, (255, 255, 255))
                 self.screen.blit(title, (curr_w // 2 - 80, 50))
                 self.screen.blit(self.font.render("Gains : chaque gemme rapporte 1", True, (255, 255, 255)), (50, 120))
+                pizza_menu_rect = pygame.Rect(50, 200, 40, 40)
+                pygame.draw.rect(self.screen, (30, 30, 30), pizza_menu_rect, border_radius=5)
+                self.screen.blit(self.pizza_img, pizza_menu_rect)
+                self.screen.blit(self.font.render("Manger une pizza double les gains pendant 5s", True, (255, 255, 255)), (140, 210))
+                
+                inst_menu_rect = pygame.Rect(50, 290, 40, 40)
+                pygame.draw.rect(self.screen, (30, 30, 30), inst_menu_rect, border_radius=5)
+                self.screen.blit(self.instru_img, inst_menu_rect)
+                self.screen.blit(self.font.render("Enchante le mineur et ajoute une gemme", True, (255, 255, 255)), (140, 310))
                 
         pygame.display.flip()
         
@@ -256,10 +291,43 @@ class Game:
         self.screen.blit(buy_txt, buy_txt.get_rect(center=buy_rect.center))
 
         # Pizza & Instrument
-        self.pizza_rect = pygame.Rect(20, 100, 80, 80); pygame.draw.rect(self.screen, (250, 10, 10), self.pizza_rect, border_radius=20)
-        self.screen.blit(self.pizza_img, self.pizza_img.get_rect(center=self.pizza_rect.center))
-        self.instru_rect = pygame.Rect(20, 250, 80, 80); pygame.draw.rect(self.screen, (50, 50, 200), self.instru_rect, border_radius=20)
-        self.screen.blit(self.instru_img, self.instru_img.get_rect(center=self.instru_rect.center))
+        #pizza 
+        self.pizza_rect = pygame.Rect(20, 100, 80, 80)
+        pygame.draw.rect(self.screen, (250, 10, 10), self.pizza_rect, border_radius=20)
+        pizza_centered_rect = self.pizza_img.get_rect(center=self.pizza_rect.center)
+        self.screen.blit(self.pizza_img, pizza_centered_rect)
+        if now < self.pizza_active_until:
+            time_left = (self.pizza_active_until - now) // 1000
+            self.draw_text_shadow(f"{time_left}s", self.font, (215, 215, 0), 30, 185)
+        else:
+            self.draw_text_shadow(f"{self.pizza_cost}s", self.font, (215, 215, 0), 30, 185)
+
+        #instrument
+        
+        self.instru_rect = pygame.Rect(20, 250, 80, 80)
+        pygame.draw.rect(self.screen, (50, 50, 200), self.instru_rect, border_radius=20)
+        instru_centered_rect = self.instru_img.get_rect(center=self.instru_rect.center)
+        self.screen.blit(self.instru_img, instru_centered_rect)
+        self.draw_text_shadow(f"{self.instru_cost}$", self.font, (215, 215, 0), 30, 335)
+        
+        for ft in self.floating_texts[:]: 
+            color = (255, 215, 0)
+            
+            alpha_font = self.title_font.render(ft['text'], True, color)
+            alpha_font.set_alpha(ft['life']) 
+            
+            shadow_surf = self.title_font.render(ft['text'], True, (20, 20, 20))
+            shadow_surf.set_alpha(ft['life'])
+            
+            self.screen.blit(shadow_surf, (ft['x'] + 2, ft['y'] + 2))
+            self.screen.blit(alpha_font, (ft['x'], ft['y']))
+            
+            ft['y'] -= ft['speed'] 
+            ft['life'] -= 8        
+            
+            if ft['life'] <= 0:
+                self.floating_texts.remove(ft)
+
         
         # Textes Flottants
         for ft in self.floating_texts[:]: 

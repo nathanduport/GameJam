@@ -13,7 +13,7 @@ GAP = 15
 # Gameplay
 
 # Ressources de départ
-START_MONEY = 15
+START_MONEY = 18
 UNIT_COST = 10
 INCOME_DELAY = 2000
 
