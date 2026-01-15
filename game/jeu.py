@@ -214,14 +214,12 @@ class Game:
             pygame.draw.rect(self.screen, s_color, rect, border_radius=12)
             
             unit = self.slots[i]
-            # On ne dessine l'unité que si elle n'est PAS sélectionnée pour le drag
             if unit and i != self.selected_idx:
                 anim_frames = self.unit_animations.get(unit.level)
                 if anim_frames:
                     sprite = anim_frames[(now // 80) % len(anim_frames)]
                     self.screen.blit(sprite, sprite.get_rect(center=rect.center))
 
-        # Dessin de l'unité tenue par la souris
         if self.selected_idx is not None:
             mouse_pos = pygame.mouse.get_pos()
             unit = self.slots[self.selected_idx]
@@ -230,11 +228,20 @@ class Game:
                 sprite = anim_frames[(now // 80) % len(anim_frames)]
                 self.screen.blit(sprite, sprite.get_rect(center=mouse_pos))
 
-        # Bouton achat
+        # Bouton achat dynamique
         cost = self.get_current_price()
         buy_rect = pygame.Rect(curr_w // 4, curr_h - 80, curr_w // 2, 50)
-        pygame.draw.rect(self.screen, (0, 200, 0), buy_rect, border_radius=10)
-        buy_txt = self.font.render(f"Acheter Lvl {self.get_shop_level()} ({cost}$)", True, (255, 255, 255))
+        
+        # vérif argent
+        if self.money >= cost:
+            button_color = (0, 200, 0)
+            text_color = (255, 255, 255)
+        else: # Si on est pauvre (pas assez argent pour acheter)
+            button_color = (60, 60, 60)
+            text_color = (150, 150, 150)
+            
+        pygame.draw.rect(self.screen, button_color, buy_rect, border_radius=10)
+        buy_txt = self.font.render(f"Acheter Lvl {self.get_shop_level()} ({cost}$)", True, text_color)
         self.screen.blit(buy_txt, buy_txt.get_rect(center=buy_rect.center))
 
         # Pizza & Instrument
