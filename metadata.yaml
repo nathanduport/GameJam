@@ -6,8 +6,8 @@
 # ----------------------------------
 title: "Dimensional Pulse"  # Le titre tel qu'il apparaîtra lors de la présentation
 abstract: "In this game, you play as a gold-digger who sinks for diamonds" # Résumé de votre jeu
-team:  "[!] Name of your dev team"  # Le nom de votre équipe tel qu'il apparaîtra à la présentation
-motto: "Yeah, well, you know, that's just, like, your opinion, man." # Le slogan de votre équipe
+team:  "GameJambon"  # Le nom de votre équipe tel qu'il apparaîtra à la présentation
+motto: "Hello teeeeeeam !" # Le slogan de votre équipe
 members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
   # --- Premier membre ---
   - firstname: "Arthur"   # Prénom
@@ -22,7 +22,7 @@ members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
   - firstname: "Nathan"             # Prénom
     lastname: "Duport"               # Nom
     nickname: "Nathalie"                   # Pseudo
-    group: "[!]INF_S3_TD1"                  # Groupe de TP (Ex : INF_S3_TD1B)
+    group: "INF_S3_TD1"                  # Groupe de TP (Ex : INF_S3_TD1B)
     bestgame: "Ghost Of Tsushima"                    # Jeu préféré de tous les temps
     momentgame: "Clash Royal" # Jeu préféré du moment
     ostgame: "Principal Theme God Of War"       # Bande son / musique de jeu vidéo préférée
