@@ -16,8 +16,8 @@ members:  # Liste des membres de l'équipe (ajoutez un bloc par membre)
     group: "INF_S3_TD1"        # Groupe de TP (Ex : INF_S2_3A)
     bestgame: "Rocket League"   # Jeu préféré de tous les temps
     momentgame: "Clash Royal"         # Jeu préféré du moment
-    ostgame: "Save The Poulettes" # Bande son / musique de jeu vidéo préférée
-    character: "Fruity Franck"    # Personnage de jeu vidéo préféré
+    ostgame: "Mike Ault - I Can Be (feat. Crysta)" # Bande son / musique de jeu vidéo préférée
+    character: "Sonic"    # Personnage de jeu vidéo préféré
   # --- Deuxième membre ---
   - firstname: "Nathan"             # Prénom
     lastname: "Duport"               # Nom
