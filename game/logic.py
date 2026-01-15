@@ -1,7 +1,7 @@
 class Unit:
     def __init__(self, level):
         self.level = level
-        self.income = int((2.2 ** (level - 1)) + (level ** 2) - 1)
+        self.income = int((2 ** (level - 1)) + ((level - 1 )** 2))
 
     def get_color(self, dimension):
         if dimension == 1:
