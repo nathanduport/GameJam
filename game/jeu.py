@@ -72,6 +72,17 @@ class Game:
         self.max_level = 1
         self.inflation = 0
 
+        # POur le son
+        pygame.mixer.init()
+        
+        # Chargement du son
+        try:
+            self.money_sound = pygame.mixer.Sound("artwork/money.mp3")
+            self.money_sound.set_volume(0.5) # Volume entre 0.0 et 1.0
+        except:
+            print("Son introuvable, vérifie le chemin !")
+            self.money_sound = None
+
     def draw_text_shadow(self, text, font, color, x, y, shadow_offset=2):
         shadow_surf = font.render(text, True, (20, 20, 20))
         self.screen.blit(shadow_surf, (x + shadow_offset, y + shadow_offset))
@@ -263,11 +274,28 @@ class Game:
             now = pygame.time.get_ticks()
             if now - self.last_income > INCOME_DELAY:
                 mult = (2 if self.dimension == 2 else 1) * (2 if now < self.pizza_active_until else 1)
+                
+                has_gained_money = False # Pour savoir si on doit jouer le son
+                
                 for i, unit in enumerate(self.slots):
                     if unit:
                         gain = unit.income * mult
                         self.money += gain
-                        self.floating_texts.append({'text': f"+{gain}$", 'x': self.get_slot_rect(i).centerx, 'y': self.get_slot_rect(i).y, 'life': 255, 'speed': 1, 'color': (100, 255, 100)})
+                        has_gained_money = True
+                        
+                        self.floating_texts.append({
+                            'text': f"+{gain}$", 
+                            'x': self.get_slot_rect(i).centerx, 
+                            'y': self.get_slot_rect(i).y, 
+                            'life': 255, 
+                            'speed': 1, 
+                            'color': (100, 255, 100)
+                        })
+                
+                # Si on gagne de la'rgent : on met le son
+                if has_gained_money and self.money_sound:
+                    self.money_sound.play()
+                    
                 self.last_income = now
 
             for event in pygame.event.get():
