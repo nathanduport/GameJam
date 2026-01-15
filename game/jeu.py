@@ -182,11 +182,12 @@ class Game:
                     # l'inflation (la france quoi)
                     self.inflation += 1
                     self.floating_texts.append({
-                        'text': "+1$",
+                        'text': "-1$", # J'ai mis -1 pour rigoler sur l'inflation mais tu peux changer
                         'x': curr_w // 2,
                         'y': curr_h // 2,
                         'life': 255, 
-                        'speed': 2   
+                        'speed': 2,
+                        'color': (255, 50, 50) # Rouge pour la dépense
                     })
                     break
 
@@ -332,8 +333,10 @@ class Game:
         self.screen.blit(self.instru_img, instru_centered_rect)
         self.draw_text_shadow(f"{self.instru_cost}$", self.font, (215, 215, 0), 30, 335)
         
+        # Affichage Textes Flottants
         for ft in self.floating_texts[:]: 
-            color = (255, 215, 0)
+            # Couleur par défaut : Or
+            color = ft.get('color', (255, 215, 0))
             
             alpha_font = self.title_font.render(ft['text'], True, color)
             alpha_font.set_alpha(ft['life']) 
@@ -359,7 +362,30 @@ class Game:
                 mult = 1 if self.dimension == 1 else 2
                 if now < self.pizza_active_until:
                     mult *= 2
-                self.money += sum(u.income for u in self.slots if u) * mult
+                
+                # logique de gain
+                current_total_gain = 0
+                for i in range(len(self.slots)):
+                    unit = self.slots[i]
+                    if unit:
+                        # Calcul du gain de l'unité
+                        gain = unit.income * mult
+                        current_total_gain += gain
+                        
+                        # Position de la case
+                        rect = self.get_slot_rect(i)
+                        
+                        # Texte flottant vert
+                        self.floating_texts.append({
+                            'text': f"+{gain}$",
+                            'x': rect.centerx - 20,
+                            'y': rect.y - 20,
+                            'life': 255, 
+                            'speed': 1,
+                            'color': (100, 255, 100) # Vert clair pour la moulaga
+                        })
+
+                self.money += current_total_gain
                 self.last_income = now
 
             # Gestion des erreurs
