@@ -314,7 +314,7 @@ class Game:
         instru_centered_rect = self.instru_img.get_rect(center=self.instru_rect.center)
         self.screen.blit(self.instru_img, instru_centered_rect)
         instru_price_txt = self.font.render(f"{self.instru_cost}$", True, (255, 255, 255))
-        instru_price_rect = instru_price_txt.get_rect(centerx=self.instru_rect.centerx, y=185)
+        instru_price_rect = instru_price_txt.get_rect(centerx=self.instru_rect.centerx, y=285)
         self.screen.blit(instru_price_txt, instru_price_rect)
         
     def run(self):
