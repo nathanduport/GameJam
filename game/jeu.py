@@ -71,6 +71,9 @@ class Game:
         self.instru_img = pygame.image.load("artwork/instrument.png").convert_alpha()
         self.instru_img = pygame.transform.scale(self.instru_img, (70, 70))
         self.instru_cost = 100
+        
+        #texte flottant
+        self.floating_texts = []
 
         # état du jeu
         self.money = START_MONEY
@@ -178,6 +181,13 @@ class Game:
                     self.money -= current_cost
                     # l'inflation (la france quoi)
                     self.inflation += 1
+                    self.floating_texts.append({
+                        'text': "+1$",
+                        'x': curr_w // 2,
+                        'y': curr_h // 2,
+                        'life': 255, 
+                        'speed': 2   
+                    })
                     break
 
     def merge_units(self, from_idx, to_idx):
@@ -321,6 +331,24 @@ class Game:
         instru_centered_rect = self.instru_img.get_rect(center=self.instru_rect.center)
         self.screen.blit(self.instru_img, instru_centered_rect)
         self.draw_text_shadow(f"{self.instru_cost}$", self.font, (215, 215, 0), 30, 335)
+        
+        for ft in self.floating_texts[:]: 
+            color = (255, 215, 0)
+            
+            alpha_font = self.title_font.render(ft['text'], True, color)
+            alpha_font.set_alpha(ft['life']) 
+            
+            shadow_surf = self.title_font.render(ft['text'], True, (20, 20, 20))
+            shadow_surf.set_alpha(ft['life'])
+            
+            self.screen.blit(shadow_surf, (ft['x'] + 2, ft['y'] + 2))
+            self.screen.blit(alpha_font, (ft['x'], ft['y']))
+            
+            ft['y'] -= ft['speed'] 
+            ft['life'] -= 8        
+            
+            if ft['life'] <= 0:
+                self.floating_texts.remove(ft)
         
     def run(self):
         while True:
