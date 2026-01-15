@@ -21,9 +21,9 @@ class Game:
     def __init__(self):
         pygame.init()
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.RESIZABLE)
-        pygame.display.set_caption("Dimensional Merge Idle")
+        pygame.display.set_caption("Dimensional Pulse")
         self.clock = pygame.time.Clock()
-        self.font = pygame.font.SysFont("Arial", 24, bold=True)
+        self.font = pygame.font.SysFont("Courier New", 28, bold=True)
 
         # Video d'INTRO
         self.state = "INTRO"
@@ -82,6 +82,12 @@ class Game:
         # Progression
         self.max_level = 1
         self.inflation = 0
+    #ombre d'ecriture stylee
+    def draw_text_shadow(self, text, font, color, x, y, shadow_offset=2):
+        shadow_surf = font.render(text, True, (20, 20, 20))
+        self.screen.blit(shadow_surf, (x + shadow_offset, y + shadow_offset))
+        text_surf = font.render(text, True, color)
+        self.screen.blit(text_surf, (x, y))
     
     # calcul prix boutique
     def get_shop_level(self):
@@ -227,14 +233,18 @@ class Game:
                 self.screen.blit(title, (curr_w // 2 - 80, 50))
                 
                 # explications simlples
-                self.screen.blit(self.font.render("Gains : chaque gemme rapporte 1 et chaque fusion rapporte 1", True, (200, 200, 200)), (50, 120))
+                self.screen.blit(self.font.render("Gains : chaque gemme rapporte 1", True, (255, 255, 255)), (50, 120))
                 
-                # Bonus (Rectangles)
-                pygame.draw.rect(self.screen, (200, 50, 50), (50, 200, 40, 40))
-                self.screen.blit(self.font.render("Bonus 1 : Manger une pizza double les gains pendant 5s mais coute 50 or", True, (255, 255, 255)), (110, 210))
+                # Bonus
+                pizza_menu_rect = pygame.Rect(50, 200, 40, 40)
+                pygame.draw.rect(self.screen, (30, 30, 30), pizza_menu_rect, border_radius=5)
+                self.screen.blit(self.pizza_img, pizza_menu_rect)
+                self.screen.blit(self.font.render("Manger une pizza double les gains pendant 5s", True, (255, 255, 255)), (140, 210))
                 
-                pygame.draw.rect(self.screen, (50, 50, 200), (50, 260, 40, 40))
-                self.screen.blit(self.font.render("Bonus 2 : s'ajoute dans votre mine et compte comme un diament joker", True, (255, 255, 255)), (110, 270))
+                inst_menu_rect = pygame.Rect(50, 290, 40, 40)
+                pygame.draw.rect(self.screen, (30, 30, 30), inst_menu_rect, border_radius=5)
+                self.screen.blit(self.instru_img, inst_menu_rect)
+                self.screen.blit(self.font.render("Enchante le mineur et ajoute une gemme", True, (255, 255, 255)), (140, 310))
 
         pygame.display.flip()
         
@@ -250,8 +260,7 @@ class Game:
         self.screen.blit(bg, (0, 0))
 
         # moneyyy
-        money_txt = self.font.render(f"Argent: {int(self.money)}$", True, (255, 215, 0))
-        self.screen.blit(money_txt, (20, 20))
+        self.draw_text_shadow(f"Argent: {int(self.money)}$", self.font, (255, 215, 0), 20, 20)
 
         # barre de progression des revenus
         now = pygame.time.get_ticks()
@@ -262,10 +271,10 @@ class Game:
             pygame.draw.rect(self.screen, (255, 215, 0), (20, 55, int(200 * progress), 10), border_radius=5)
         
         # titre
-        title_font = pygame.font.SysFont("Arial", 48, bold=True)
-        title_surf = title_font.render("DIMENSIONAL MERGE IDLE", True, (255, 255, 255))
+        self.title_font = pygame.font.SysFont("Arial", 55, bold=True)
+        title_surf = self.title_font.render("Dimensional Pulse", True, (255, 127, 80))
         title_rect = title_surf.get_rect(center=(curr_w // 2, 60))
-        self.screen.blit(title_surf, title_rect)
+        self.draw_text_shadow("Dimensional Pulse", self.title_font, (255, 127, 80), title_rect.x, title_rect.y)
 
         # grille
         for i in range(len(self.slots)):
@@ -301,11 +310,9 @@ class Game:
         self.screen.blit(self.pizza_img, pizza_centered_rect)
         if now < self.pizza_active_until:
             time_left = (self.pizza_active_until - now) // 1000
-            timer_txt = self.font.render(f"{time_left}s", True, (0, 255, 0))
-            self.screen.blit(timer_txt, (30, 185))
+            self.draw_text_shadow(f"{time_left}s", self.font, (215, 215, 0), 30, 185)
         else:
-            price_txt = self.font.render(f"{self.pizza_cost}$", True, (255, 255, 255))
-            self.screen.blit(price_txt, (30, 185))
+            self.draw_text_shadow(f"{self.pizza_cost}s", self.font, (215, 215, 0), 30, 185)
 
         #instrument
         
@@ -313,9 +320,7 @@ class Game:
         pygame.draw.rect(self.screen, (50, 50, 200), self.instru_rect, border_radius=20)
         instru_centered_rect = self.instru_img.get_rect(center=self.instru_rect.center)
         self.screen.blit(self.instru_img, instru_centered_rect)
-        instru_price_txt = self.font.render(f"{self.instru_cost}$", True, (255, 255, 255))
-        instru_price_rect = instru_price_txt.get_rect(centerx=self.instru_rect.centerx, y=285)
-        self.screen.blit(instru_price_txt, instru_price_rect)
+        self.draw_text_shadow(f"{self.instru_cost}$", self.font, (215, 215, 0), 30, 335)
         
     def run(self):
         while True:
