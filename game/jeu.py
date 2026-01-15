@@ -79,6 +79,11 @@ class Game:
         try:
             self.money_sound = pygame.mixer.Sound("artwork/money.mp3")
             self.money_sound.set_volume(0.5) # Volume entre 0.0 et 1.0
+            self.musique_fond=pygame.mixer.music.load("artwork/musique_fond.mp3")
+            self.musique_fond=pygame.mixer.music.play(loops=-1)
+            self.musique_fond=pygame.mixer.music.set_volume(0.2)
+            self.payement_sound=pygame.mixer.Sound("artwork/pay.mp3")
+            self.payement_sound=pygame.mixer.music.set_volume(0.7)
         except:
             print("Son introuvable, vérifie le chemin !")
             self.money_sound = None
@@ -149,7 +154,7 @@ class Game:
                     self.slots[i] = Unit(lvl_to_buy)
                     self.money -= current_cost
                     self.inflation += 1
-                    self.floating_texts.append({'text': "Unit Cost : 10$", 'x': curr_w // 2, 'y': curr_h // 2, 'life': 1500, 'speed': 1, 'color': (255, 50, 50)})
+                    self.floating_texts.append({'text': "-"+str(current_cost)+"$", 'x': curr_w // 2, 'y': curr_h // 2, 'life': 1500, 'speed': 1, 'color': (255, 50, 50)})
                     break
         # Gestion Pizza
         if hasattr(self, 'pizza_rect') and self.pizza_rect.collidepoint(pos):
