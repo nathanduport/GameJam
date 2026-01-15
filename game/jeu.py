@@ -28,7 +28,7 @@ class Game:
         # Video d'INTRO
         self.state = "INTRO"
         self.menu_button_rect = pygame.Rect(0, 0, 100, 40)
-        self.intro_frames = load_gif("artwork/intro2.gif", (WIDTH, HEIGHT))
+        self.intro_frames = load_gif("artwork/debut.gif", (WIDTH, HEIGHT))
         self.intro_start_time = pygame.time.get_ticks()
         self.intro_duration = len(self.intro_frames) * 100
 
