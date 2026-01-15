@@ -59,6 +59,18 @@ class Game:
             self.bg_dim1.fill(COLOR_BG1)
             self.bg_dim2 = pygame.Surface((WIDTH, HEIGHT))
             self.bg_dim2.fill(COLOR_BG2)
+            
+        # pizza
+        self.pizza_img = pygame.image.load("artwork/pizza.png").convert_alpha()
+        self.pizza_img = pygame.transform.scale(self.pizza_img, (60, 60))
+
+        self.pizza_active_until = 0 
+        self.pizza_cost = 50
+        
+        # instrument
+        self.instru_img = pygame.image.load("artwork/instrument.png").convert_alpha()
+        self.instru_img = pygame.transform.scale(self.instru_img, (40, 40))
+        self.instru_cost = 50
 
         # état du jeu
         self.money = START_MONEY
@@ -119,6 +131,12 @@ class Game:
                 else:
                     self.merge_units(self.selected_idx, i)
                     self.selected_idx = None
+                return
+        # Gestion Pizza
+        if hasattr(self, 'pizza_rect') and self.pizza_rect.collidepoint(pos):
+            if self.money >= self.pizza_cost and pygame.time.get_ticks() > self.pizza_active_until:
+                self.money -= self.pizza_cost
+                self.pizza_active_until = pygame.time.get_ticks() + 5000 # 5 secondes
                 return
             
         # Gestion Achat
@@ -256,7 +274,25 @@ class Game:
         # On affiche le niveau qu'on achète dans le bouton
         buy_txt = self.font.render(f"Acheter Lvl {shop_lvl} ({cost}$)", True, (255, 255, 255))
         self.screen.blit(buy_txt, buy_txt.get_rect(center=buy_rect.center))
+        
+        #pizza 
+        self.pizza_rect = pygame.Rect(20, 100, 80, 80)
+        pygame.draw.rect(self.screen, (250, 10, 10), self.pizza_rect, border_radius=20)
+        pizza_centered_rect = self.pizza_img.get_rect(center=self.pizza_rect.center)
+        self.screen.blit(self.pizza_img, pizza_centered_rect)
+        if now < self.pizza_active_until:
+            time_left = (self.pizza_active_until - now) // 1000
+            timer_txt = self.font.render(f"{time_left}s", True, (0, 255, 0))
+            self.screen.blit(timer_txt, (30, 185))
+        else:
+            price_txt = self.font.render(f"{self.pizza_cost}$", True, (255, 255, 255))
+            self.screen.blit(price_txt, (30, 185))
 
+        #instrument
+        
+        self.instru_rect = pygame.Rect(20, 250, 80, 80)
+        pygame.draw.rect(self.screen, (100, 100, 100), self.instru_rect, border_radius=5)
+        
     def run(self):
         while True:
             now = pygame.time.get_ticks()
@@ -264,6 +300,8 @@ class Game:
             # Gain d'argent toutes les 5 secondes
             if now - self.last_income > INCOME_DELAY:
                 mult = 1 if self.dimension == 1 else 2
+                if now < self.pizza_active_until:
+                    mult *= 2
                 self.money += sum(u.income for u in self.slots if u) * mult
                 self.last_income = now
 

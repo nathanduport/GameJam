@@ -8,3 +8,4 @@ class Unit:
             return (50, 100 + (self.level * 30) % 155, 255)
         else:
             return (255, 50, 100 + (self.level * 30) % 155)
+        
